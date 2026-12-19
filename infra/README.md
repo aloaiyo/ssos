@@ -34,3 +34,4 @@ npm run check     # = npm test(스택 단언·계정 고정) && tsc --noEmit && 
    `<BucketName>`·`<DistributionId>` 는 스택 출력값입니다.
 
 되돌리기: `npx cdk destroy SsosProtoSiteStack` — 버킷 내용까지 지웁니다(빌드 산출물뿐이라 다시 올리면 됩니다).
+ACM 이 존에 만든 DNS 검증 CNAME(`_….proto.ssos.click`) 한 줄은 CloudFormation 리소스가 아니라 남습니다 — 필요하면 Route53 에서 손으로 지웁니다(존은 ssos_only 와 함께 씁니다).
