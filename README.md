@@ -27,7 +27,7 @@ curl http://127.0.0.1:8000/health   # {"status":"ok"}
 
 ```bash
 uv run ruff check . && uv run pytest -q
-cd infra && npm ci && npx cdk synth
+cd infra && npm ci && npm run check   # 스택 단언 테스트 · 타입 검사 · synth
 ```
 
 ## 배포

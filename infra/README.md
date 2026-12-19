@@ -13,9 +13,7 @@
 
 ```bash
 npm ci
-npm test          # 스택 단언 테스트(node:test)
-npx tsc --noEmit
-npx cdk synth     # 자격 증명 없이도 된다
+npm run check     # = npm test(스택 단언·계정 고정) && tsc --noEmit && cdk synth — 자격 증명 없이도 된다
 ```
 
 ## 배포 (사람이 확인한 뒤에만)
