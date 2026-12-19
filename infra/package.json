@@ -1,0 +1,22 @@
+{
+  "name": "ssos-infra",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "check": "npm test && tsc --noEmit && cdk synth --quiet",
+    "test": "node --require ts-node/register --test test/*.test.ts",
+    "synth": "cdk synth",
+    "diff": "cdk diff"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.261.0",
+    "constructs": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "aws-cdk": "^2.1130.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  }
+}
