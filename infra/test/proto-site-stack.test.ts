@@ -65,3 +65,25 @@ test('SPA 경로는 index.html 로 돌려준다', () => {
     }),
   })
 })
+
+test('공개 프로토타입은 검색 색인을 막고 보안 헤더를 붙인다', () => {
+  const t = synth()
+  t.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+    ResponseHeadersPolicyConfig: Match.objectLike({
+      CustomHeadersConfig: {
+        Items: [{ Header: 'X-Robots-Tag', Value: 'noindex, nofollow', Override: true }],
+      },
+      SecurityHeadersConfig: Match.objectLike({
+        ContentTypeOptions: { Override: true },
+        FrameOptions: { FrameOption: 'SAMEORIGIN', Override: true },
+        ReferrerPolicy: { ReferrerPolicy: 'strict-origin-when-cross-origin', Override: true },
+        StrictTransportSecurity: Match.objectLike({ AccessControlMaxAgeSec: 31536000 }),
+      }),
+    }),
+  })
+  t.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: Match.objectLike({
+      DefaultCacheBehavior: Match.objectLike({ ResponseHeadersPolicyId: Match.objectLike({ Ref: Match.anyValue() }) }),
+    }),
+  })
+})

@@ -53,6 +53,29 @@ export class ProtoSiteStack extends Stack {
       ttl: Duration.seconds(0),
     })
 
+    // 관리형 SECURITY_HEADERS 와 같은 보안 헤더 + 검색 색인 차단.
+    // 목 데이터 프로토타입이 정식 서비스 도메인(ssos.click) 하위 주소로 검색에 잡히지 않게 한다.
+    const headers = new cloudfront.ResponseHeadersPolicy(this, 'SiteHeaders', {
+      comment: `${siteDomain} 보안 헤더 + noindex`,
+      securityHeadersBehavior: {
+        contentTypeOptions: { override: true },
+        frameOptions: { frameOption: cloudfront.HeadersFrameOption.SAMEORIGIN, override: true },
+        referrerPolicy: {
+          referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+          override: true,
+        },
+        strictTransportSecurity: {
+          accessControlMaxAge: Duration.days(365),
+          includeSubdomains: false,
+          override: true,
+        },
+        xssProtection: { protection: true, modeBlock: true, override: true },
+      },
+      customHeadersBehavior: {
+        customHeaders: [{ header: 'X-Robots-Tag', value: 'noindex, nofollow', override: true }],
+      },
+    })
+
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       comment: `클릭 프로토타입 ${siteDomain}`,
       domainNames: [siteDomain],
@@ -65,7 +88,7 @@ export class ProtoSiteStack extends Stack {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
-        responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+        responseHeadersPolicy: headers,
         compress: true,
       },
       errorResponses: [spaFallback(403), spaFallback(404)],
