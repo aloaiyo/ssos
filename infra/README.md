@@ -25,10 +25,11 @@ npm run check     # = npm test(스택 단언·계정 고정) && tsc --noEmit && 
 3. `npx cdk deploy SsosProtoSiteStack`
 4. 프로토타입 업로드(ssos_web 리포에서 빌드한 `prototype/dist`):
    ```bash
-   # 해시가 붙은 자산은 1년 캐시, index.html 은 매번 재검증 — 브라우저가 옛 index.html 로 지워진 자산을 찾다 빈 화면이 되는 것을 막는다
-   aws s3 sync prototype/dist s3://<BucketName> --delete --exclude index.html \
+   # 해시가 붙은 assets/ 만 1년 캐시, 나머지(index.html · favicon 등 public/ 파일)는 매번 재검증한다.
+   # 옛 index.html 을 쥔 브라우저가 지워진 자산을 찾다 빈 화면이 되지 않게 assets/ 는 지우지 않고 쌓아 둔다.
+   aws s3 sync prototype/dist/assets s3://<BucketName>/assets \
      --cache-control 'public,max-age=31536000,immutable'
-   aws s3 cp prototype/dist/index.html s3://<BucketName>/index.html --cache-control 'no-cache'
+   aws s3 sync prototype/dist s3://<BucketName> --delete --exclude 'assets/*' --cache-control 'no-cache'
    aws cloudfront create-invalidation --distribution-id <DistributionId> --paths '/*'
    ```
    `<BucketName>`·`<DistributionId>` 는 스택 출력값입니다.
