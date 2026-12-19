@@ -1,24 +1,35 @@
-# OS generated files
+# OS
 .DS_Store
-.DS_Store?
 ._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
 
-# Claude/AI agent files
-.agent/
-
-# Editor directories
+# 편집기
 .vscode/
 .idea/
 *.swp
-*.swo
-*~
 
-# Environment variables
+# 에이전트 작업 파일
+.agent/
+.omc/
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 환경 변수
 .env
-.env.local
-.env.*.local
-.env.production
+.env.*
+!.env.example
+
+# CDK
+infra/node_modules/
+infra/cdk.out/
+infra/*.js
+infra/**/*.js
+!infra/jest.config.js
+infra/**/*.d.ts
