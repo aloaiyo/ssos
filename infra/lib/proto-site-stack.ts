@@ -6,6 +6,7 @@ import * as route53 from 'aws-cdk-lib/aws-route53'
 import * as targets from 'aws-cdk-lib/aws-route53-targets'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import { Construct } from 'constructs'
+import { join } from 'node:path'
 
 export interface ProtoSiteStackProps extends StackProps {
   /** 기존 Route53 호스티드 존 이름(ssos_only 스택이 쓰는 존을 조회만 한다). */
@@ -76,6 +77,14 @@ export class ProtoSiteStack extends Stack {
       },
     })
 
+    // 회원 앱(Flutter 웹 /app/)의 경로 주소를 /app/index.html 로 보낸다(functions/app-rewrite.js).
+    // 위 403/404 폴백은 Vue(/index.html)용이라 /app/ 아래 새로고침에 Vue 가 뜨는 것을 막는다.
+    const appRewrite = new cloudfront.Function(this, 'AppRewrite', {
+      comment: '/app 경로 주소를 Flutter index.html 로',
+      code: cloudfront.FunctionCode.fromFile({ filePath: join(__dirname, '..', 'functions', 'app-rewrite.js') }),
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+    })
+
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       comment: `클릭 프로토타입 ${siteDomain}`,
       domainNames: [siteDomain],
@@ -90,6 +99,7 @@ export class ProtoSiteStack extends Stack {
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         responseHeadersPolicy: headers,
         compress: true,
+        functionAssociations: [{ function: appRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
       errorResponses: [spaFallback(403), spaFallback(404)],
     })

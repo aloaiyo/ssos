@@ -1,0 +1,54 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+// CloudFront Function 은 모듈이 아니라 전역 handler 하나다 — 파일 글자 그대로 평가해 handler 를 꺼낸다.
+type Qs = Record<string, { value: string; multiValue?: { value: string }[] }>
+interface Req { uri: string; querystring: Qs; method: string; headers: Record<string, unknown> }
+type Res = { statusCode: number; statusDescription: string; headers: Record<string, { value: string }> }
+
+const source = readFileSync(join(__dirname, '..', 'functions', 'app-rewrite.js'), 'utf8')
+// eslint-disable-next-line @typescript-eslint/no-implied-eval
+const handler = new Function(`${source}\nreturn handler`)() as (e: { request: Req }) => Req | Res
+
+function run(uri: string, querystring: Qs = {}) {
+  return handler({ request: { uri, querystring, method: 'GET', headers: {} } })
+}
+
+test('경로 표: Flutter 경로는 /app/index.html 로, 파일과 Vue 경로는 그대로', () => {
+  const table: [string, string][] = [
+    ['/app/', '/app/index.html'],
+    ['/app/home', '/app/index.html'],
+    ['/app/sessions/s-2026-12-26', '/app/index.html'],
+    ['/app/sessions/s1/matches/board', '/app/index.html'],
+    ['/app/main.dart.js', '/app/main.dart.js'],
+    ['/app/assets/fonts/Pretendard-Bold.otf', '/app/assets/fonts/Pretendard-Bold.otf'],
+    ['/app/canvaskit/canvaskit.wasm', '/app/canvaskit/canvaskit.wasm'],
+    ['/app/index.html', '/app/index.html'],
+    ['/', '/'],
+    ['/index.html', '/index.html'],
+    ['/web/ledger', '/web/ledger'],
+    ['/v/s1', '/v/s1'],
+    ['/assets/index-abc.js', '/assets/index-abc.js'],
+    ['/apple', '/apple'],
+    ['/application/x', '/application/x'],
+  ]
+  for (const [input, want] of table) {
+    const out = run(input) as Req
+    assert.equal(out.uri, want, input)
+  }
+})
+
+test('/app 은 /app/ 으로 301 — 쿼리는 유지한다', () => {
+  const out = run('/app', { tools: { value: '0' }, m: { value: 'a b' } }) as Res
+  assert.equal(out.statusCode, 301)
+  assert.equal(out.headers.location.value, '/app/?tools=0&m=a%20b')
+  const bare = run('/app') as Res
+  assert.equal(bare.headers.location.value, '/app/')
+})
+
+test('같은 키가 여러 번 온 쿼리도 전부 유지한다', () => {
+  const out = run('/app', { k: { value: '1', multiValue: [{ value: '1' }, { value: '2' }] } }) as Res
+  assert.equal(out.headers.location.value, '/app/?k=1&k=2')
+})
