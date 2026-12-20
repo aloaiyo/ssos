@@ -49,10 +49,16 @@ test('경로 표: Flutter 경로는 /app/index.html 로, 파일과 Vue 경로는
   }
 })
 
-test('/app 은 /app/ 으로 301 — 쿼리는 유지한다', () => {
-  const out = run('/app', { tools: { value: '0' }, m: { value: 'a b' } }) as Res
+// 이벤트의 querystring 값은 요청에 온 원문(퍼센트 인코딩 그대로)이다 — 입력도 원문으로 넣는다.
+// 근거: AWS 공식 예제(쿼리 정규화)가 key + '=' + value 를 다시 인코딩하지 않고 이어 붙인다.
+test('/app 은 /app/ 으로 301 — 쿼리는 원문 그대로 유지한다(이중 인코딩 없음)', () => {
+  const out = run('/app', {
+    tools: { value: '0' },
+    m: { value: 'a%20b' },
+    q: { value: '%ED%95%9C%2B1' },
+  }) as Res
   assert.equal(out.statusCode, 301)
-  assert.equal(out.headers.location.value, '/app/?tools=0&m=a%20b')
+  assert.equal(out.headers.location.value, '/app/?tools=0&m=a%20b&q=%ED%95%9C%2B1')
   const bare = run('/app') as Res
   assert.equal(bare.headers.location.value, '/app/')
 })
@@ -60,4 +66,14 @@ test('/app 은 /app/ 으로 301 — 쿼리는 유지한다', () => {
 test('같은 키가 여러 번 온 쿼리도 전부 유지한다', () => {
   const out = run('/app', { k: { value: '1', multiValue: [{ value: '1' }, { value: '2' }] } }) as Res
   assert.equal(out.headers.location.value, '/app/?k=1&k=2')
+})
+
+test('값 없는 키는 키만 남긴다', () => {
+  const out = run('/app', { debug: { value: '' }, m: { value: '1' } }) as Res
+  assert.equal(out.headers.location.value, '/app/?debug&m=1')
+})
+
+test('같은 키 여러 번 + 원문 인코딩 값도 그대로', () => {
+  const out = run('/app', { k: { value: 'a%26b', multiValue: [{ value: 'a%26b' }, { value: '' }] } }) as Res
+  assert.equal(out.headers.location.value, '/app/?k=a%26b&k')
 })

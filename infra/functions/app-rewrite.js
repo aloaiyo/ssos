@@ -16,7 +16,11 @@ function isStatic(uri) {
   return false
 }
 
-function encodeQuery(querystring) {
+// 근거: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-event-structure.html
+//       (querystring 객체 · multiValue 는 같은 이름이 여러 번 올 때만 · 값 없는 키는 value '')
+//       https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/example_cloudfront_functions_normalize_query_string_parameters_section.html
+//       (AWS 예제가 key + '=' + value 를 인코딩 없이 이어 붙인다 — 값이 원문이라는 뜻)
+function serializeQuery(querystring) {
   var parts = []
   var keys = Object.keys(querystring)
   for (var i = 0; i < keys.length; i++) {
@@ -24,7 +28,10 @@ function encodeQuery(querystring) {
     var entry = querystring[key]
     var values = entry.multiValue ? entry.multiValue : [entry]
     for (var j = 0; j < values.length; j++) {
-      parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(values[j].value))
+      // 키·값은 요청에 온 원문(퍼센트 인코딩 그대로)이라 다시 인코딩하지 않는다(이중 인코딩 방지).
+      // 값이 빈 키(?debug)는 키만 남긴다.
+      var value = values[j].value
+      parts.push(value === '' ? key : key + '=' + value)
     }
   }
   return parts.length ? '?' + parts.join('&') : ''
@@ -38,7 +45,7 @@ function handler(event) {
     return {
       statusCode: 301,
       statusDescription: 'Moved Permanently',
-      headers: { location: { value: '/app/' + encodeQuery(request.querystring || {}) } },
+      headers: { location: { value: '/app/' + serializeQuery(request.querystring || {}) } },
     }
   }
 
