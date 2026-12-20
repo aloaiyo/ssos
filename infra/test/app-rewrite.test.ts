@@ -30,6 +30,9 @@ test('경로 표: Flutter 경로는 /app/index.html 로, 파일과 Vue 경로는
     ['/app/canvaskit/chromium/LICENSE', '/app/canvaskit/chromium/LICENSE'],
     ['/app/icons/Icon-192', '/app/icons/Icon-192'],
     ['/app/assets', '/app/index.html'],
+    // 이름 앞부분만 같은 폴더는 정적 폴더가 아니다(접두어는 끝 슬래시까지 비교)
+    ['/app/assets-x/home', '/app/index.html'],
+    ['/app/iconsets/a', '/app/index.html'],
     ['/app/index.html', '/app/index.html'],
     // 경계: 끝 슬래시 · 중간 조각에만 점 · 대소문자(경로는 대소문자를 가린다)
     ['/app/sessions/', '/app/index.html'],
