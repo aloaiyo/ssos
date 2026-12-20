@@ -29,7 +29,7 @@ function serializeQuery(querystring) {
     var values = entry.multiValue ? entry.multiValue : [entry]
     for (var j = 0; j < values.length; j++) {
       // 키·값은 요청에 온 원문(퍼센트 인코딩 그대로)이라 다시 인코딩하지 않는다(이중 인코딩 방지).
-      // 값이 빈 키(?debug)는 키만 남긴다.
+      // 값이 빈 키(?debug)는 키만 남긴다. `?a=` 도 `?a` 로 나간다 — 이벤트에서 둘을 구분할 수 없다.
       var value = values[j].value
       parts.push(value === '' ? key : key + '=' + value)
     }
