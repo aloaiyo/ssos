@@ -49,7 +49,7 @@ npm run check     # = npm test(스택 단언·계정 고정) && tsc --noEmit && 
    ```
    `<BucketName>`·`<DistributionId>` 는 스택 출력값입니다.
 
-   - `/app/` 경로 주소(`/app/sessions/…`)는 S3 에 파일이 없어 CloudFront Function `functions/app-rewrite.js` 가 `/app/index.html` 로 재작성합니다. 그 밖 경로의 403/404 는 Vue `/index.html` 로 돌려줍니다.
+   - `/app/` 경로 주소(`/app/sessions/…`)는 S3 에 파일이 없어 CloudFront Function `functions/app-rewrite.js` 가 `/app/index.html` 로 재작성합니다(Flutter 정적 폴더 `/app/assets/`·`/app/canvaskit/`·`/app/icons/` 는 확장자가 없어도 그대로 — 예: `/app/assets/NOTICES`). 그 밖 경로의 403/404 는 Vue `/index.html` 로 돌려줍니다.
    - 함수만 배포하고 ① 을 아직 안 올렸으면 `/app/index.html` 이 없어 Vue 폴백이 뜹니다(끊김 없음).
    - 회원 앱이 사라졌다면 ② 를 `--exclude 'app/*'` 없이 돌린 것입니다 — ① 을 다시 올리면 복구됩니다.
 

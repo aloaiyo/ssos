@@ -3,8 +3,19 @@
 // S3 에는 그런 파일이 없으므로 새로고침·주소 직접 입력·알림 딥링크가 Flutter 의 index.html 로 가게 한다.
 // - /app            → 301 /app/ (쿼리 유지)
 // - /app/ 아래 경로  → 마지막 조각에 '.' 이 없으면 /app/index.html 로 재작성(파일 요청은 그대로)
+//   단 Flutter 빌드 정적 폴더(/app/assets/ · /app/canvaskit/ · /app/icons/)는 확장자가 없어도 파일이라 그대로
+//   (예: 라이선스 화면이 읽는 /app/assets/NOTICES)
 // - 그 밖           → 그대로(운영자 웹 Vue 의 403/404 → /index.html 폴백이 처리)
 // 경로 id 에는 '.' 을 쓰지 않는다(ssos_web contract 규칙).
+var STATIC_DIRS = ['/app/assets/', '/app/canvaskit/', '/app/icons/']
+
+function isStatic(uri) {
+  for (var i = 0; i < STATIC_DIRS.length; i++) {
+    if (uri.indexOf(STATIC_DIRS[i]) === 0) return true
+  }
+  return false
+}
+
 function encodeQuery(querystring) {
   var parts = []
   var keys = Object.keys(querystring)
@@ -31,7 +42,7 @@ function handler(event) {
     }
   }
 
-  if (uri.indexOf('/app/') === 0) {
+  if (uri.indexOf('/app/') === 0 && !isStatic(uri)) {
     var last = uri.substring(uri.lastIndexOf('/') + 1)
     if (last.indexOf('.') === -1) {
       request.uri = '/app/index.html'

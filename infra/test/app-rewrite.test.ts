@@ -25,6 +25,11 @@ test('경로 표: Flutter 경로는 /app/index.html 로, 파일과 Vue 경로는
     ['/app/main.dart.js', '/app/main.dart.js'],
     ['/app/assets/fonts/Pretendard-Bold.otf', '/app/assets/fonts/Pretendard-Bold.otf'],
     ['/app/canvaskit/canvaskit.wasm', '/app/canvaskit/canvaskit.wasm'],
+    // Flutter 빌드 정적 폴더는 확장자가 없어도 파일이다(라이선스 화면이 읽는 NOTICES 등)
+    ['/app/assets/NOTICES', '/app/assets/NOTICES'],
+    ['/app/canvaskit/chromium/LICENSE', '/app/canvaskit/chromium/LICENSE'],
+    ['/app/icons/Icon-192', '/app/icons/Icon-192'],
+    ['/app/assets', '/app/index.html'],
     ['/app/index.html', '/app/index.html'],
     // 경계: 끝 슬래시 · 중간 조각에만 점 · 대소문자(경로는 대소문자를 가린다)
     ['/app/sessions/', '/app/index.html'],
