@@ -53,5 +53,5 @@ npm run check     # = npm test(스택 단언·계정 고정) && tsc --noEmit && 
    - 함수만 배포하고 ① 을 아직 안 올렸으면 `/app/index.html` 이 없어 Vue 폴백이 뜹니다(끊김 없음).
    - 회원 앱이 사라졌다면 ② 를 `--exclude 'app/*'` 없이 돌린 것입니다 — ① 을 다시 올리면 복구됩니다.
 
-되돌리기: 회원 앱만 내리려면 버킷의 `app/` 접두어를 지우고 무효화합니다(함수는 남아도 `/app/index.html` 이 없으면 Vue 로 떨어집니다). 함수까지 없애려면 이 커밋을 되돌리고 `npx cdk deploy`. 스택 전체는 `npx cdk destroy SsosProtoSiteStack` — 버킷 내용까지 지웁니다(빌드 산출물뿐이라 다시 올리면 됩니다).
+되돌리기: 회원 앱만 내리려면 버킷의 `app/` 접두어를 지우고 무효화합니다(함수는 남아도 `/app/index.html` 이 없으면 Vue 로 떨어집니다). 새 Vue 빌드에는 `/app/*` 화면이 없으므로, 회원 앱 화면까지 예전으로 돌리려면 이전 ssos_web 빌드를 ② 명령으로 다시 올린 뒤 무효화합니다. 함수까지 없애려면 이 커밋을 되돌리고 `npx cdk deploy`. 스택 전체는 `npx cdk destroy SsosProtoSiteStack` — 버킷 내용까지 지웁니다(빌드 산출물뿐이라 다시 올리면 됩니다).
 ACM 이 존에 만든 DNS 검증 CNAME(`_….proto.ssos.click`) 한 줄은 CloudFormation 리소스가 아니라 남습니다 — 필요하면 Route53 에서 손으로 지웁니다(존은 ssos_only 와 함께 씁니다).
