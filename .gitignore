@@ -32,3 +32,5 @@ infra/cdk.out/
 infra/*.js
 infra/**/*.js
 infra/**/*.d.ts
+# CloudFront Function 은 TS 컴파일 산출물이 아니라 원본 JS 다
+!infra/functions/*.js

@@ -87,3 +87,24 @@ test('공개 프로토타입은 검색 색인을 막고 보안 헤더를 붙인�
     }),
   })
 })
+
+test('기본 동작의 viewer-request 에 /app 경로 재작성 함수를 붙인다', () => {
+  const t = synth()
+  t.resourceCountIs('AWS::CloudFront::Function', 1)
+  t.hasResourceProperties('AWS::CloudFront::Function', {
+    AutoPublish: true,
+    FunctionConfig: Match.objectLike({ Runtime: 'cloudfront-js-2.0' }),
+    FunctionCode: Match.stringLikeRegexp("/app/index.html"),
+  })
+  t.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: Match.objectLike({
+      DefaultCacheBehavior: Match.objectLike({
+        FunctionAssociations: [
+          Match.objectLike({ EventType: 'viewer-request', FunctionARN: Match.anyValue() }),
+        ],
+      }),
+      // 동작을 따로 만들지 않는다 — 캐시·헤더 정책은 기본 동작 그대로
+      CacheBehaviors: Match.absent(),
+    }),
+  })
+})
