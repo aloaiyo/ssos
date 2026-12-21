@@ -49,6 +49,16 @@ npm run check     # = npm test(스택 단언·계정 고정) && tsc --noEmit && 
    ```
    `<BucketName>`·`<DistributionId>` 는 스택 출력값입니다.
 
+   ① 의 빌드 용량(2026-12-21 · ssos_flutter `7842038` · Flutter 3.47.1 · 위 명령 그대로 · 압축 전):
+
+   | 무엇 | 크기 | 참고 |
+   |---|---|---|
+   | `build/web` 전체 | 47.1 MiB(49,382,737 B · 파일 47개) | S3 에 올라가는 양 |
+   | `canvaskit/` | 36.1 MiB(37,850,268 B) | 렌더러 묶음 여러 벌 — 브라우저는 이 중 하나(`canvaskit.wasm` 6.9 MiB · gzip 2.8 MiB, 또는 `chromium/canvaskit.wasm`)만 받는다 |
+   | `main.dart.js` | 4.3 MiB(4,522,585 B) | gzip -9 1.2 MiB(1,286,144 B) |
+
+   스택은 `compress: true` 라 `main.dart.js` 같은 텍스트는 압축돼 내려간다(wasm 이 압축되는지는 CloudFront 압축 대상 형식에 달렸다 — 첫 방문 실측은 하지 않았다). `assets/`(글꼴·계약 JSON)는 6.7 MiB. `--no-web-resources-cdn` 이라 canvaskit 을 gstatic 대신 이 버킷에서 받는다.
+
    - `/app/` 경로 주소(`/app/sessions/…`)는 S3 에 파일이 없어 CloudFront Function `functions/app-rewrite.js` 가 `/app/index.html` 로 재작성합니다(Flutter 정적 폴더 `/app/assets/`·`/app/canvaskit/`·`/app/icons/` 는 확장자가 없어도 그대로 — 예: `/app/assets/NOTICES`). 그 밖 경로의 403/404 는 Vue `/index.html` 로 돌려줍니다.
    - `/app` → `/app/` 301 은 쿼리 값을 다시 인코딩하지 않고 그대로 잇습니다. CloudFront 가 값을 인코딩된 원문으로 넘긴다는 판단은 AWS 공식 예제에서 끌어낸 간접 근거라, 함수를 처음 배포한 뒤 한 번 확인합니다: `curl -sI 'https://proto.ssos.click/app?m=a%20b&q=%ED%95%9C'` 의 `location` 이 `/app/?m=a%20b&q=%ED%95%9C` 이어야 합니다. `a%2520b` 가 나오거나 공백이 드러나면 아래 되돌리기로 함수를 되돌립니다.
    - 함수만 배포하고 ① 을 아직 안 올렸으면 `/app/index.html` 이 없어 Vue 폴백이 뜹니다(끊김 없음).
